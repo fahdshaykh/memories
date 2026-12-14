@@ -6,6 +6,7 @@ use App\Models\Subscriber;
 use App\Models\Post;
 use App\Models\Video;
 use App\Models\Gallery;
+use App\Models\Blog;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Log;
 use App\Mail\NewPostNotification;
 use App\Mail\NewVideoNotification;
 use App\Mail\NewGalleryNotification;
+use App\Mail\NewBlogNotification;
 
 class SendNewsletterJob implements ShouldQueue
 {
@@ -50,6 +52,8 @@ class SendNewsletterJob implements ShouldQueue
                     Mail::to($subscriber->email)->send(new NewVideoNotification($this->content, $subscriber));
                 } elseif ($this->type === 'gallery') {
                     Mail::to($subscriber->email)->send(new NewGalleryNotification($this->content, $subscriber));
+                } elseif ($this->type === 'blog') {
+                    Mail::to($subscriber->email)->send(new NewBlogNotification($this->content, $subscriber));
                 }
             } catch (\Exception $e) {
                 // Continue with next subscriber even if one fails

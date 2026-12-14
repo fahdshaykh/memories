@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Blog;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\GalleryCategory;
 use App\Models\VideoCategory;
-use App\Models\Tag;
+use Spatie\Tags\Tag;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 class SeoController extends Controller
 {
@@ -17,10 +19,15 @@ class SeoController extends Controller
     public function sitemap(): Response
     {
         $posts = Post::latest()->get();
+        $blogs = Blog::published()->orderByDesc('published_at')->orderByDesc('id')->get();
         $postCategories = PostCategory::where('status', 1)->latest()->get();
         $galleryCategories = GalleryCategory::where('status', 1)->latest()->get();
         $videoCategories = VideoCategory::where('status', 1)->latest()->get();
-        $tags = class_exists(Tag::class) ? Tag::has('posts')->get() : collect();
+        $postTagIds = DB::table('taggables')
+            ->where('taggable_type', Post::class)
+            ->distinct()
+            ->pluck('tag_id');
+        $tags = $postTagIds->isNotEmpty() ? Tag::whereIn('id', $postTagIds)->get() : collect();
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">';
@@ -35,6 +42,7 @@ class SeoController extends Controller
 
         // 2. Hub / Collection Indexes
         $collections = [
+            route('blog.index')      => ['priority' => '0.9', 'changefreq' => 'daily'],
             route('categories.user') => ['priority' => '0.8', 'changefreq' => 'weekly'],
             route('videos.user')     => ['priority' => '0.8', 'changefreq' => 'weekly'],
             route('about.index')     => ['priority' => '0.5', 'changefreq' => 'monthly'],
@@ -66,6 +74,26 @@ class SeoController extends Controller
                 $xml .= '<image:image>';
                 $xml .= '<image:loc>' . htmlspecialchars(asset('storage/' . $post->image)) . '</image:loc>';
                 $xml .= '<image:title>' . htmlspecialchars($post->title) . '</image:title>';
+                $xml .= '</image:image>';
+            }
+            $xml .= '</url>';
+        }
+
+        // 3b. Blog Articles (Indexable only)
+        foreach ($blogs as $blog) {
+            if (!$blog->is_indexable) {
+                continue;
+            }
+            $loc = $blog->canonical_url ?: route('blog.show', $blog->slug);
+            $xml .= '<url>';
+            $xml .= '<loc>' . htmlspecialchars($loc) . '</loc>';
+            $xml .= '<lastmod>' . ($blog->updated_at ? $blog->updated_at->toAtomString() : now()->toAtomString()) . '</lastmod>';
+            $xml .= '<changefreq>weekly</changefreq>';
+            $xml .= '<priority>0.85</priority>';
+            if ($blog->image) {
+                $xml .= '<image:image>';
+                $xml .= '<image:loc>' . htmlspecialchars(asset('storage/' . $blog->image)) . '</image:loc>';
+                $xml .= '<image:title>' . htmlspecialchars($blog->image_alt ?: $blog->title) . '</image:title>';
                 $xml .= '</image:image>';
             }
             $xml .= '</url>';
@@ -163,7 +191,8 @@ class SeoController extends Controller
      */
     public function feed(): Response
     {
-        $posts = Post::with('category')->latest()->take(25)->get();
+        $posts = Post::with('category')->latest()->take(20)->get();
+        $blogs = Blog::published()->orderByDesc('published_at')->take(15)->get();
 
         $rss = '<?xml version="1.0" encoding="UTF-8"?>';
         $rss .= '<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">';
@@ -196,6 +225,22 @@ class SeoController extends Controller
                 $rss .= '<enclosure url="' . htmlspecialchars($imageUrl) . '" length="0" type="image/jpeg" />';
             }
 
+            $rss .= '</item>';
+        }
+
+        foreach ($blogs as $blog) {
+            $link = route('blog.show', $blog->slug);
+            $rss .= '<item>';
+            $rss .= '<title>' . htmlspecialchars($blog->title) . '</title>';
+            $rss .= '<link>' . htmlspecialchars($link) . '</link>';
+            $rss .= '<guid isPermaLink="true">' . htmlspecialchars($link) . '</guid>';
+            $rss .= '<pubDate>' . (($blog->published_at ?? $blog->created_at) ? ($blog->published_at ?? $blog->created_at)->toRfc2822String() : now()->toRfc2822String()) . '</pubDate>';
+            $rss .= '<description>' . htmlspecialchars($blog->seo_description) . '</description>';
+            $rss .= '<content:encoded><![CDATA[' . $blog->content . ']]></content:encoded>';
+            $rss .= '<category>Blog</category>';
+            if ($blog->image) {
+                $rss .= '<enclosure url="' . htmlspecialchars(asset('storage/' . $blog->image)) . '" length="0" type="image/webp" />';
+            }
             $rss .= '</item>';
         }
 

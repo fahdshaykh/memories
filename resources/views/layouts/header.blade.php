@@ -16,6 +16,13 @@
                     <li><a href="{{ url('/') }}">Home</a></li>
                     <li><a href="{{ route('videos.user') }}">Videos</a></li>
                     <li><a href="{{ route('categories.user') }}">Galleries</a></li>
+                    <li class="eskimo-menu-blog-item" style="margin-top: 24px; border-top: 1px solid rgba(0, 0, 0, 0.08);">
+                        <a href="{{ route('blog.index') }}"
+                           style="display: flex; align-items: center; justify-content: space-between; {{ request()->routeIs('blog.*') ? 'color: #51cbce;' : '' }}">
+                            <span><i class="fa fa-newspaper-o mr-2" aria-hidden="true"></i>Blog</span>
+                            
+                        </a>
+                    </li>
                 </ul>
             </nav>
         </div>

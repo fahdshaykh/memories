@@ -3,6 +3,8 @@
 use App\Http\Controllers\Dashboard\PostCategoryController;
 use App\Http\Controllers\Dashboard\GalleryCategoryController;
 use App\Http\Controllers\Dashboard\VideoCategoryController;
+use App\Http\Controllers\Dashboard\AdminBlogController;
+use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use SebastianBergmann\CodeCoverage\Report\Html\Dashboard;
@@ -45,6 +47,10 @@ Route::get('/categories/{slug?}', [WelcomeController::class, 'gallery'])->name('
 
 Route::get('/videos/all', [WelcomeController::class, 'videos'])->name('videos.user');
 Route::get('/videos/{slug?}', [WelcomeController::class, 'video'])->name('video.show');
+
+// Blog Module Routes
+Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 
 Route::view('/about-us', 'about')->name('about.index');
 
@@ -93,6 +99,9 @@ Route::prefix('admin')->group(function () {
     Route::resource('galleries', GalleryController::class);
 
     Route::resource('videos', VideoController::class);
+
+    // Blog Management Routes
+    Route::resource('blogs', AdminBlogController::class)->except(['show']);
 
     // Contact Routes
     Route::resource('contacts', ContactController::class)->only(['index', 'show', 'destroy']);

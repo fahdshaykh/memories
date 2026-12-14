@@ -20,7 +20,7 @@
     </h1>
     <p class="eskimo-page-subtitle">
         @if($totalAll > 0)
-            Found <strong>{{ $counts[$type] ?? $totalAll }}</strong> {{ $type === 'all' ? 'results across all collections' : ($type === 'posts' ? 'posts & quotes' : ($type === 'galleries' ? 'gallery items' : 'videos')) }}
+            Found <strong>{{ $counts[$type] ?? $totalAll }}</strong> {{ $type === 'all' ? 'results across all collections' : ($type === 'posts' ? 'posts & quotes' : ($type === 'blogs' ? 'blog articles' : ($type === 'galleries' ? 'gallery items' : 'videos'))) }}
         @else
             No results found for your query. Try a different keyword or category.
         @endif
@@ -39,6 +39,11 @@
            class="search-tab-pill {{ $type === 'posts' ? 'active' : '' }}">
             <i class="fa fa-file-text-o"></i> Posts & Quotes
             <span class="badge">{{ $counts['posts'] }}</span>
+        </a>
+        <a href="{{ route('search.posts', ['search' => $searchTerm, 'type' => 'blogs']) }}"
+           class="search-tab-pill {{ $type === 'blogs' ? 'active' : '' }}">
+            <i class="fa fa-newspaper-o"></i> Blogs
+            <span class="badge">{{ $counts['blogs'] ?? 0 }}</span>
         </a>
         <a href="{{ route('search.posts', ['search' => $searchTerm, 'type' => 'galleries']) }}"
            class="search-tab-pill {{ $type === 'galleries' ? 'active' : '' }}">
@@ -113,6 +118,53 @@
                             <div class="card-footer">
                                 <div class="eskimo-date-meta">
                                     <span>{{ $post->created_at ? $post->created_at->diffForHumans() : '' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    @endif
+
+    {{-- BLOGS SECTION --}}
+    @if(isset($blogs) && $blogs->count() > 0)
+    <div class="search-section-block mb-5">
+        <div class="search-section-header d-flex justify-content-between align-items-center mb-4">
+            <h4 class="eskimo-title-with-border mb-0">
+                <span><i class="fa fa-newspaper-o mr-2"></i> Blog Articles ({{ $counts['blogs'] ?? 0 }})</span>
+            </h4>
+            @if(($counts['blogs'] ?? 0) > 6)
+            <a href="{{ route('search.posts', ['search' => $searchTerm, 'type' => 'blogs']) }}" class="btn btn-sm btn-outline-dark view-more-btn">
+                View All {{ $counts['blogs'] }} Blogs &rarr;
+            </a>
+            @endif
+        </div>
+        <div class="eskimo-masonry-grid">
+            <div class="eskimo-two-columns" data-columns>
+                @foreach ($blogs as $blog)
+                <div class="card-masonry">
+                    <div class="card">
+                        <a href="{{ route('blog.show', $blog->slug) }}">
+                            <img class="card-vertical-img" src="{{ $blog->image ? asset('storage/' . $blog->image) : asset('default.png') }}" alt="{{ $blog->image_alt ?: $blog->title }}" />
+                        </a>
+                        <div class="card-border">
+                            <div class="card-body">
+                                <div class="card-category">
+                                    <span><a href="{{ route('blog.index') }}">Blog</a></span>
+                                </div>
+                                <h3 class="card-title">
+                                    <a href="{{ route('blog.show', $blog->slug) }}">{{ $blog->title }}</a>
+                                </h3>
+                                <p>
+                                    {{ $blog->excerpt ?: Str::limit(strip_tags($blog->content), 120) }}
+                                </p>
+                            </div>
+                            <div class="card-footer">
+                                <div class="eskimo-date-meta">
+                                    <span>{{ ($blog->published_at ?? $blog->created_at)?->diffForHumans() }}</span>
                                 </div>
                             </div>
                         </div>
@@ -296,6 +348,44 @@
     </div>
     <div class="mt-4">
         {{ $posts->links('vendor.pagination.custom') }}
+    </div>
+@endif
+
+{{-- ================= TYPE: BLOGS ================= --}}
+@if($type === 'blogs' && isset($blogs) && $blogs->count() > 0)
+    <div class="eskimo-masonry-grid">
+        <div class="eskimo-two-columns" data-columns>
+            @foreach ($blogs as $blog)
+            <div class="card-masonry">
+                <div class="card">
+                    <a href="{{ route('blog.show', $blog->slug) }}">
+                        <img class="card-vertical-img" src="{{ $blog->image ? asset('storage/' . $blog->image) : asset('default.png') }}" alt="{{ $blog->image_alt ?: $blog->title }}" />
+                    </a>
+                    <div class="card-border">
+                        <div class="card-body">
+                            <div class="card-category">
+                                <span><a href="{{ route('blog.index') }}">Blog</a> &bull; {{ $blog->reading_time }} min read</span>
+                            </div>
+                            <h3 class="card-title">
+                                <a href="{{ route('blog.show', $blog->slug) }}">{{ $blog->title }}</a>
+                            </h3>
+                            <p>
+                                {{ $blog->excerpt ?: Str::limit(strip_tags($blog->content), 140) }}
+                            </p>
+                        </div>
+                        <div class="card-footer">
+                            <div class="eskimo-date-meta">
+                                <span>{{ ($blog->published_at ?? $blog->created_at)?->diffForHumans() }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+    <div class="mt-4">
+        {{ $blogs->links('vendor.pagination.custom') }}
     </div>
 @endif
 

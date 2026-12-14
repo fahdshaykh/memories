@@ -145,6 +145,21 @@
                 @endif
               </a>
             </li>
+
+            <!-- Blogs -->
+            <li class="dropdown {{ request()->is('admin/blogs*') ? 'active' : '' }}">
+              <a href="#" class="menu-toggle nav-link has-dropdown {{ request()->is('admin/blogs*') ? 'toggled' : '' }}">
+                <i data-feather="book-open"></i><span>Blogs</span>
+              </a>
+              <ul class="dropdown-menu" style="{{ request()->is('admin/blogs*') ? 'display:block;' : '' }}">
+                <li class="{{ request()->routeIs('blogs.index') ? 'active' : '' }}">
+                  <a class="nav-link" href="{{ route('blogs.index') }}">Blog List</a>
+                </li>
+                <li class="{{ request()->routeIs('blogs.create') ? 'active' : '' }}">
+                  <a class="nav-link" href="{{ route('blogs.create') }}">Create Blog</a>
+                </li>
+              </ul>
+            </li>
           </ul>
         </aside>
       </div>

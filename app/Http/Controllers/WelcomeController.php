@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Blog;
 use App\Models\PostCategory;
 use App\Models\GalleryCategory;
 use App\Models\VideoCategory;
@@ -48,7 +49,7 @@ class WelcomeController extends Controller
         $searchTerm = trim((string) $request->input('search', ''));
         $type = strtolower((string) $request->input('type', 'all'));
 
-        if (!in_array($type, ['all', 'posts', 'galleries', 'videos'])) {
+        if (!in_array($type, ['all', 'posts', 'blogs', 'galleries', 'videos'])) {
             $type = 'all';
         }
 
@@ -137,15 +138,43 @@ class WelcomeController extends Controller
         }
         $videosQuery->latest();
 
+        // 4. Blogs Query
+        $blogsQuery = Blog::published()->with('tags');
+        if ($searchTerm !== '') {
+            $blogsQuery->where(function ($q) use ($searchTerm, $words) {
+                $q->where('title', 'LIKE', '%' . $searchTerm . '%')
+                  ->orWhere('excerpt', 'LIKE', '%' . $searchTerm . '%')
+                  ->orWhere('content', 'LIKE', '%' . $searchTerm . '%')
+                  ->orWhere('slug', 'LIKE', '%' . $searchTerm . '%')
+                  ->orWhere('focus_keyword', 'LIKE', '%' . $searchTerm . '%');
+
+                foreach ($words as $word) {
+                    $q->orWhere('title', 'LIKE', '%' . $word . '%');
+                }
+
+                $q->orWhereHas('tags', function ($tagQ) use ($searchTerm) {
+                    $tagQ->where('name', 'LIKE', '%' . $searchTerm . '%');
+                });
+            });
+
+            $blogsQuery->orderByRaw("CASE WHEN title LIKE ? THEN 1 WHEN title LIKE ? THEN 2 ELSE 3 END", [
+                $searchTerm . '%',
+                '%' . $searchTerm . '%'
+            ]);
+        }
+        $blogsQuery->orderByDesc('published_at')->orderByDesc('id');
+
         // Compute counts across all content types
         $postsCount = (clone $postsQuery)->count();
+        $blogsCount = (clone $blogsQuery)->count();
         $galleriesCount = (clone $galleriesQuery)->count();
         $videosCount = (clone $videosQuery)->count();
-        $totalAll = $postsCount + $galleriesCount + $videosCount;
+        $totalAll = $postsCount + $blogsCount + $galleriesCount + $videosCount;
 
         $counts = [
             'all' => $totalAll,
             'posts' => $postsCount,
+            'blogs' => $blogsCount,
             'galleries' => $galleriesCount,
             'videos' => $videosCount,
         ];
@@ -153,24 +182,33 @@ class WelcomeController extends Controller
         // Fetch data based on requested type
         if ($type === 'posts') {
             $posts = $postsQuery->paginate(10)->withQueryString();
+            $blogs = collect();
+            $galleries = collect();
+            $videos = collect();
+        } elseif ($type === 'blogs') {
+            $posts = collect();
+            $blogs = $blogsQuery->paginate(10)->withQueryString();
             $galleries = collect();
             $videos = collect();
         } elseif ($type === 'galleries') {
             $posts = collect();
+            $blogs = collect();
             $galleries = $galleriesQuery->paginate(12)->withQueryString();
             $videos = collect();
         } elseif ($type === 'videos') {
             $posts = collect();
+            $blogs = collect();
             $galleries = collect();
             $videos = $videosQuery->paginate(12)->withQueryString();
         } else {
             // 'all': Show top results for each section
             $posts = (clone $postsQuery)->take(6)->get();
+            $blogs = (clone $blogsQuery)->take(6)->get();
             $galleries = (clone $galleriesQuery)->take(6)->get();
             $videos = (clone $videosQuery)->take(6)->get();
         }
 
-        return view('pages.search_results', compact('posts', 'galleries', 'videos', 'searchTerm', 'type', 'counts', 'totalAll'));
+        return view('pages.search_results', compact('posts', 'blogs', 'galleries', 'videos', 'searchTerm', 'type', 'counts', 'totalAll'));
     }
 
     public function categories()

@@ -4,6 +4,8 @@
     $seoKeywords = trim($__env->yieldContent('meta_keywords')) ?: 'quotes, memories, life quotes, inspirational stories, photography, video quotes, wisherpro';
     $canonicalUrl = trim($__env->yieldContent('canonical_url')) ?: url()->current();
     $ogType = trim($__env->yieldContent('og_type')) ?: 'website';
+    $ogTitle = trim($__env->yieldContent('og_title')) ?: $seoTitle;
+    $ogDescription = trim($__env->yieldContent('og_description')) ?: $seoDescription;
     $ogImage = trim($__env->yieldContent('og_image')) ?: asset('default.png');
     $metaRobots = trim($__env->yieldContent('meta_robots')) ?: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 @endphp
@@ -21,8 +23,8 @@
 <meta property="og:type" content="{{ $ogType }}">
 <meta property="og:site_name" content="Wisherpro">
 <meta property="og:url" content="{{ $canonicalUrl }}">
-<meta property="og:title" content="{{ $seoTitle }}">
-<meta property="og:description" content="{{ $seoDescription }}">
+<meta property="og:title" content="{{ $ogTitle }}">
+<meta property="og:description" content="{{ $ogDescription }}">
 <meta property="og:image" content="{{ $ogImage }}">
 <meta property="og:locale" content="en_US">
 @yield('og_article_tags')
@@ -30,8 +32,8 @@
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="{{ $canonicalUrl }}">
-<meta name="twitter:title" content="{{ $seoTitle }}">
-<meta name="twitter:description" content="{{ $seoDescription }}">
+<meta name="twitter:title" content="{{ $ogTitle }}">
+<meta name="twitter:description" content="{{ $ogDescription }}">
 <meta name="twitter:image" content="{{ $ogImage }}">
 
 <!-- RSS Feed -->
