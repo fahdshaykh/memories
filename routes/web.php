@@ -63,50 +63,59 @@ Route::get('/faq', [WelcomeController::class, 'faq'])->name('faq');
 Route::get('/user-guide', [WelcomeController::class, 'userGuide'])->name('user-guide');
 Route::get('/terms', [WelcomeController::class, 'terms'])->name('terms');
 Route::get('/contact', [WelcomeController::class, 'contact'])->name('contact');
-Route::post('/contact', [WelcomeController::class, 'submitContact'])->name('contact.submit');
+Route::post('/contact', [WelcomeController::class, 'submitContact'])
+    ->middleware('throttle:10,1')
+    ->name('contact.submit');
 Route::get('/privacy-policy', [WelcomeController::class, 'privacyPolicy'])->name('privacy-policy');
 
 Route::prefix('admin')->group(function () {
-    // Login Routes
-    Route::get('/login', [AuthenticatedSessionController::class, 'create'])
-        ->name('admin.login'); // name it as 'admin.login' for specificity
-    Route::post('/login', [AuthenticatedSessionController::class, 'store']);
-    Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
-                ->name('logout');
+    // Guest Admin Auth Routes
+    Route::middleware('guest')->group(function () {
+        Route::get('/login', [AuthenticatedSessionController::class, 'create'])
+            ->name('admin.login');
+        Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+            ->middleware('throttle:10,1');
+    });
 
-    // Dashboard Route
-    Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->name('admin.dashboard');
+    // Protected Admin Panel Routes
+    Route::middleware('auth')->group(function () {
+        Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
+            ->name('logout');
 
-    // Post Categories
-    Route::resource('posts/categories', PostCategoryController::class, ['as' => 'posts']);
-    Route::get('posts/category-status', [PostCategoryController::class, 'categoryStatus'])->name('posts.categories.status');
+        // Dashboard Route
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('admin.dashboard');
 
-    // Gallery Categories
-    Route::resource('galleries/categories', GalleryCategoryController::class, ['as' => 'galleries']);
-    Route::get('galleries/category-status', [GalleryCategoryController::class, 'categoryStatus'])->name('galleries.categories.status');
+        // Post Categories
+        Route::resource('posts/categories', PostCategoryController::class, ['as' => 'posts']);
+        Route::get('posts/category-status', [PostCategoryController::class, 'categoryStatus'])->name('posts.categories.status');
 
-    // Video Categories
-    Route::resource('videos/categories', VideoCategoryController::class, ['as' => 'videos']);
-    Route::get('videos/category-status', [VideoCategoryController::class, 'categoryStatus'])->name('videos.categories.status');
+        // Gallery Categories
+        Route::resource('galleries/categories', GalleryCategoryController::class, ['as' => 'galleries']);
+        Route::get('galleries/category-status', [GalleryCategoryController::class, 'categoryStatus'])->name('galleries.categories.status');
 
-    // Fallback for legacy categories route
-    Route::resource('categories', PostCategoryController::class);
-    Route::get('category-status', [PostCategoryController::class, 'categoryStatus']);
+        // Video Categories
+        Route::resource('videos/categories', VideoCategoryController::class, ['as' => 'videos']);
+        Route::get('videos/category-status', [VideoCategoryController::class, 'categoryStatus'])->name('videos.categories.status');
 
-    Route::resource('posts', PostController::class);
+        // Fallback for legacy categories route
+        Route::resource('categories', PostCategoryController::class);
+        Route::get('category-status', [PostCategoryController::class, 'categoryStatus']);
 
-    Route::resource('galleries', GalleryController::class);
+        Route::resource('posts', PostController::class);
 
-    Route::resource('videos', VideoController::class);
+        Route::resource('galleries', GalleryController::class);
 
-    // Blog Management Routes
-    Route::resource('blogs', AdminBlogController::class)->except(['show']);
+        Route::resource('videos', VideoController::class);
 
-    // Contact Routes
-    Route::resource('contacts', ContactController::class)->only(['index', 'show', 'destroy']);
-    Route::put('contacts/{contact}/mark-read', [ContactController::class, 'markAsRead'])->name('contacts.mark-read');
-    Route::put('contacts/{contact}/mark-unread', [ContactController::class, 'markAsUnread'])->name('contacts.mark-unread');
+        // Blog Management Routes
+        Route::resource('blogs', AdminBlogController::class)->except(['show']);
+
+        // Contact Routes
+        Route::resource('contacts', ContactController::class)->only(['index', 'show', 'destroy']);
+        Route::put('contacts/{contact}/mark-read', [ContactController::class, 'markAsRead'])->name('contacts.mark-read');
+        Route::put('contacts/{contact}/mark-unread', [ContactController::class, 'markAsUnread'])->name('contacts.mark-unread');
+    });
 });
 // require __DIR__.'/auth.php';
 
@@ -117,6 +126,8 @@ use App\Http\Controllers\SubscriberController;
 | Newsletter Routes
 |--------------------------------------------------------------------------
 */
-Route::post('/subscribe', [SubscriberController::class, 'subscribe'])->name('subscribe');
+Route::post('/subscribe', [SubscriberController::class, 'subscribe'])
+    ->middleware('throttle:10,1')
+    ->name('subscribe');
 Route::get('/unsubscribe/{token}', [SubscriberController::class, 'unsubscribe'])->name('unsubscribe');
 

@@ -22,12 +22,12 @@ class StoreGalleryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id'   => 'required',
+            'category_id'   => 'required|exists:gallery_categories,id',
             'title' => 'required|min:4|max:255',
             'slug' => 'required|string|max:255|unique:galleries,slug', // Unique validation for the slug
             'content' => 'nullable',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'status' => '1',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'status' => 'nullable|boolean',
         ];
     }
 }

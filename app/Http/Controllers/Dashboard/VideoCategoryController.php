@@ -38,7 +38,7 @@ class VideoCategoryController extends Controller
             'title'            => 'required|min:2|max:255',
             'slug'             => 'required|string|max:255|unique:video_categories,slug',
             'content'          => 'nullable|string',
-            'image'            => 'nullable',
+            'image'            => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
             'status'           => 'nullable',
             'meta_title'       => 'nullable|string|max:100',
             'meta_description' => 'nullable|string|max:255',
@@ -86,7 +86,7 @@ class VideoCategoryController extends Controller
             'title'            => 'required|min:2|max:255',
             'slug'             => ['required', 'string', 'max:255', Rule::unique('video_categories', 'slug')->ignore($category->id)],
             'content'          => 'nullable|string',
-            'image'            => 'nullable',
+            'image'            => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
             'status'           => 'nullable',
             'meta_title'       => 'nullable|string|max:100',
             'meta_description' => 'nullable|string|max:255',
@@ -140,8 +140,13 @@ class VideoCategoryController extends Controller
      */
     public function categoryStatus(Request $request)
     {
-        $category = VideoCategory::findOrFail($request->id);
-        $category->status = $request->status;
+        $validated = $request->validate([
+            'id' => 'required|integer|exists:video_categories,id',
+            'status' => 'required|boolean',
+        ]);
+
+        $category = VideoCategory::findOrFail($validated['id']);
+        $category->status = $validated['status'] ? 1 : 0;
         $category->save();
 
         return response()->json(['success' => 'Status changed successfully.']);

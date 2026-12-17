@@ -53,17 +53,21 @@
                     </div> --}}
 
                     <div class="form-group mb-2">
-
-                        <video width="320" height="240" controls>
-                            <source src="{{ $video->video_file ? asset('storage/' . $video->video_file) : asset('placeholder.jpg') }}" type="video/mp4">
-                            Your browser does not support the video tag.
-                        </video>
+                        <label class="d-block">Video File</label>
+                        @if($video->video_file)
+                        <div class="mb-2">
+                            <video width="320" height="200" controls preload="metadata">
+                                <source src="{{ asset('storage/' . $video->video_file) }}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                        @endif
 
                         <div id="image-preview" class="image-preview">
-                            <label for="image-upload" id="image-label">Choose File</label>
-                            <input type="file" name="image" />
-                            @if ($errors->has('image'))
-                                <span class="text-danger">{{ $errors->first('image') }}</span>
+                            <label for="video-upload" id="image-label">Choose New Video (Optional)</label>
+                            <input type="file" id="video-upload" name="video_file" accept="video/*" />
+                            @if ($errors->has('video_file'))
+                                <span class="text-danger">{{ $errors->first('video_file') }}</span>
                             @endif
                         </div>
                     </div>

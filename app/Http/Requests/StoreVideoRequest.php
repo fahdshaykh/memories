@@ -22,7 +22,7 @@ class StoreVideoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id'   => 'required',
+            'category_id'   => 'required|exists:video_categories,id',
             'title' => 'required|min:4|max:255',
             'slug' => 'required|string|max:255|unique:videos,slug', // Unique validation for the slug
             'content' => 'nullable',

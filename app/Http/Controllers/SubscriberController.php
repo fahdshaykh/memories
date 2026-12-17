@@ -6,6 +6,7 @@ use App\Models\Subscriber;
 use App\Http\Requests\StoreSubscriberRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use App\Mail\SubscriptionConfirmation;
 use App\Jobs\SendNewsletterJob;
 
@@ -23,7 +24,7 @@ class SubscriberController extends Controller
                     'email' => $request->email,
                     'is_active' => true,
                     'is_verified' => true,
-                    'verification_token' => md5($request->email . time()),
+                    'verification_token' => Str::random(40),
                 ]);
 
                 // Send confirmation email immediately (not queued)
@@ -46,7 +47,7 @@ class SubscriberController extends Controller
             'email' => $request->email,
             'is_active' => true,
             'is_verified' => true,
-            'verification_token' => md5($request->email . time()),
+            'verification_token' => Str::random(40),
         ]);
 
         // Send confirmation email immediately (not queued)

@@ -50,9 +50,11 @@
                 </a>
                 <div class="card-border">
                     <div class="card-body">
+                        @if($post->category)
                         <div class="card-category">
                             <span><a href="{{ route('category.posts', $post->category->slug) }}"> {{ $post->category->title }} </a></span>
                         </div>
+                        @endif
                         <h3 class="card-title">
                             <a href="{{ route('welcome.show', $post->slug) }}">{{ $post->title }}</a>
                         </h3>
@@ -71,7 +73,7 @@
                     </div>
                     <div class="card-footer">
                         <div class="eskimo-date-meta">
-                            <a href="single-post.html"> {{ $post->created_at->diffForHumans(); }} </a>
+                            <a href="{{ route('welcome.show', $post->slug) }}">{{ $post->created_at?->diffForHumans() }}</a>
                         </div>
                     </div>
                 </div>

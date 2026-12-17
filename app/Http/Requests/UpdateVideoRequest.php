@@ -23,7 +23,7 @@ class UpdateVideoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id' => ['nullable', 'exists:categories,id'],
+            'category_id' => ['required', 'exists:video_categories,id'],
             'title' => ['required', 'string', 'max:255'],
             'slug' => [
                 'required',

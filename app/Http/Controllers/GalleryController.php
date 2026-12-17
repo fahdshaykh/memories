@@ -40,10 +40,11 @@ class GalleryController extends Controller
     public function store(StoreGalleryRequest $request)
     {
         $data = $request->validated();
+        $data['status'] = $data['status'] ?? 1;
 
         if ($request->hasFile('image')) {
             $image = $request->file('image');
-            $filename = time() . '.webp';
+            $filename = time() . '_' . uniqid() . '.webp';
 
             $img = Image::make($image->getRealPath());
             $img->fit(1200, 700, function ($constraint) {
@@ -102,7 +103,7 @@ class GalleryController extends Controller
             }
 
             $image = $request->file('image');
-            $filename = time() . '.webp';
+            $filename = time() . '_' . uniqid() . '.webp';
 
             $img = Image::make($image->getRealPath());
             $img->fit(1200, 700, function ($constraint) {

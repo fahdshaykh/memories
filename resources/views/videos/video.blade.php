@@ -28,7 +28,7 @@
                     "@type": "VideoObject",
                     "name": "{{ addslashes($vid->title ?? ($category->title . ' Video ' . ($index + 1))) }}",
                     "description": "{{ addslashes($category->title . ' video clip on Wisherpro') }}",
-                    "thumbnailUrl": "{{ $vid->thumbnail ? asset('storage/' . $vid->thumbnail) : ($category->image ? asset('storage/' . $category->image) : asset('default.png')) }}",
+                    "thumbnailUrl": "{{ $category->image ? asset('storage/' . $category->image) : asset('default.png') }}",
                     "contentUrl": "{{ asset('storage/' . $vid->video_file) }}",
                     "uploadDate": "{{ $vid->created_at ? $vid->created_at->toIso8601String() : now()->toIso8601String() }}"
                 }
@@ -119,7 +119,7 @@
                 </div>
                 <video
                     src="{{ asset('storage/' . $video->video_file) }}"
-                    poster="{{ asset('storage/' . $video->thumbnail) }}"
+                    @if($category->image) poster="{{ asset('storage/' . $category->image) }}" @endif
                     preload="metadata"
                     class="video-player">
                     Your browser does not support the video tag.

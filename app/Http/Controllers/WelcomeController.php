@@ -20,7 +20,7 @@ class WelcomeController extends Controller
 {
     public function welcome($slug = null)
     {
-        $posts = Post::latest()->paginate(10);
+        $posts = Post::with('category')->latest()->paginate(10);
 
         return view('welcome', compact('posts'));
     }
@@ -28,14 +28,14 @@ class WelcomeController extends Controller
     public function categoryPosts($slug = null)
     {
         $category = PostCategory::where('slug', $slug)->firstOrFail();
-        $posts = Post::latest()->where('category_id', $category->id)->paginate(10);
+        $posts = Post::with('category')->latest()->where('category_id', $category->id)->paginate(10);
 
         return view('posts.category_posts', compact('posts', 'category'));
     }
 
-    public function postDetail($slug)
+    public function postDetail($slug = null)
     {
-        $post = Post::where('slug', $slug)->first();
+        $post = Post::with(['category', 'tags'])->where('slug', $slug)->firstOrFail();
 
         $quotes = Quote::where('post_id', $post->id)
                    ->orderBy('order', 'asc')
@@ -217,11 +217,14 @@ class WelcomeController extends Controller
         return view('galleries.categories', compact('categories'));
     }
 
-    public function gallery($slug)
+    public function gallery($slug = null)
     {
         $category = GalleryCategory::where('slug', $slug)->firstOrFail();
 
-        $galleries = Gallery::where('category_id', $category->id)->latest()->paginate(10);
+        $galleries = Gallery::where('category_id', $category->id)
+            ->where('status', 1)
+            ->latest()
+            ->paginate(10);
 
         return view('galleries.galleries', compact('galleries', 'category'));
     }
@@ -233,10 +236,13 @@ class WelcomeController extends Controller
         return view('videos.categories', compact('categories'));
     }
 
-    public function video($slug)
+    public function video($slug = null)
     {
         $category = VideoCategory::where('slug', $slug)->firstOrFail();
-        $videos = Video::where('category_id', $category->id)->latest()->paginate(10);
+        $videos = Video::where('category_id', $category->id)
+            ->where('status', 1)
+            ->latest()
+            ->paginate(10);
 
         return view('videos.video', compact('videos', 'category'));
     }

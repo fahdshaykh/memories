@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Jobs\SendNewsletterJob;
 use App\Models\Blog;
+use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
@@ -19,6 +20,11 @@ class BlogModuleTest extends TestCase
     {
         Storage::fake('public');
         Queue::fake();
+
+        $admin = User::factory()->create([
+            'email' => 'blog_admin_' . strtolower(Str::random(6)) . '@example.com',
+        ]);
+        $this->actingAs($admin);
 
         $this->get(route('blogs.index'))->assertStatus(200);
         $this->get(route('blogs.create'))->assertStatus(200);

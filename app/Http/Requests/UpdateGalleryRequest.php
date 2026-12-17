@@ -23,7 +23,7 @@ class UpdateGalleryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id'   => 'required',
+            'category_id'   => 'required|exists:gallery_categories,id',
             'title' => 'required|min:4|max:255',
             'slug' => [
                 'required',
@@ -32,7 +32,7 @@ class UpdateGalleryRequest extends FormRequest
                 Rule::unique('galleries', 'slug')->ignore($this->route('gallery')), // Unique validation with exclusion
             ],
             'content' => 'nullable',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048|dimensions:max_width=1400,max_height=1000',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ];
     }
 }

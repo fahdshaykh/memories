@@ -21,7 +21,7 @@ class PostController extends Controller
      */
     public function index()
     {
-        $posts = Post::orderBy('id', 'DESC')->get();
+        $posts = Post::with('category')->orderBy('id', 'DESC')->get();
 
         return view('dashboard.posts.index', ['posts' => $posts]);
     }
@@ -44,7 +44,7 @@ class PostController extends Controller
 
         if ($request->hasFile('image')) {
             $image = $request->file('image');
-            $filename = time() . '.webp';
+            $filename = time() . '_' . uniqid() . '.webp';
 
             // Intervention se process
             $img = Image::make($image->getRealPath());
@@ -150,7 +150,7 @@ class PostController extends Controller
             }
 
             $image = $request->file('image');
-            $filename = time() . '.webp';
+            $filename = time() . '_' . uniqid() . '.webp';
 
             $img = Image::make($image->getRealPath());
             // $img->resize(1200, 700, fn($c) => $c->aspectRatio()->upsize())->crop(1200, 700);

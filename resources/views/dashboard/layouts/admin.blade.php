@@ -137,11 +137,14 @@
             </li>
 
             <!-- Contacts -->
+            @php
+              $unreadContactsCount = \App\Models\Contact::where('is_read', false)->count();
+            @endphp
             <li class="{{ request()->is('admin/contacts*') ? 'active' : '' }}">
               <a href="{{ route('contacts.index') }}" class="nav-link">
                 <i data-feather="mail"></i><span>Contacts</span>
-                @if(\App\Models\Contact::where('is_read', false)->count() > 0)
-                  <span class="badge badge-warning">{{ \App\Models\Contact::where('is_read', false)->count() }}</span>
+                @if($unreadContactsCount > 0)
+                  <span class="badge badge-warning">{{ $unreadContactsCount }}</span>
                 @endif
               </a>
             </li>

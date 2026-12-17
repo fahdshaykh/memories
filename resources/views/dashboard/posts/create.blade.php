@@ -3,6 +3,60 @@
 @section('script')
 <link rel="stylesheet" href="{{ asset('admin/assets/bundles/summernote/summernote-bs4.css') }}">
 <script src="{{ asset('admin/assets/bundles/summernote/summernote-bs4.js') }}"></script>
+<script type="text/javascript">
+$(document).ready(function() {
+    $(".delete").hide();
+
+    $("#add").click(function(e) {
+        $(".delete").fadeIn("1500");
+        const newIput = `
+            <div class="next-referral col-12">
+                <input id="textinput" name="quote[]" type="text" placeholder="Enter quotes" class="form-control quote-item input-md mt-3 mb-3">
+            </div>
+        `;
+        $('#editor-container').append(newIput);
+    });
+
+    $("body").on("click", ".delete", function(e) {
+        $(".next-referral").last().remove();
+    });
+
+    let editorCount = 0;
+
+    function addEditor() {
+        editorCount++;
+        const editorId = 'editor-' + editorCount;
+        const newEditor = `
+            <div class="editor-wrapper" id="wrapper-${editorId}">
+                <textarea id="${editorId}" name="quote[]" class="summernote mt-3 content-item"></textarea>
+            </div>
+        `;
+        $('#editor-container').append(newEditor);
+        $('#' + editorId).summernote({
+            height: 200,
+            placeholder: 'Write here...',
+            dialogsInBody: true,
+            minHeight: 250
+        });
+    }
+
+    function removeEditor() {
+        if (editorCount > 0) {
+            const editorId = 'editor-' + editorCount;
+            $('#wrapper-' + editorId).remove();
+            editorCount--;
+        }
+    }
+
+    $('#add-editor').click(function() {
+        addEditor();
+    });
+
+    $('#remove-editor').click(function() {
+        removeEditor();
+    });
+});
+</script>
 @endsection
 
 @section('content')
@@ -10,7 +64,7 @@
     <div class="row">
         <div class="col-12">
             <div class="card">
-                <form method="post" action="{{ route('posts.store') }}" class="needs-validation" novalidate="" method="post" enctype="multipart/form-data">
+                <form method="post" action="{{ route('posts.store') }}" class="needs-validation" novalidate="" enctype="multipart/form-data">
                     @csrf
                 <div class="card-header">
                     <h4>Create Post</h4>
@@ -81,12 +135,12 @@
 
                     <div class="float-right">
                         <button id="add" class="btn add-more button-yellow uppercase" type="button">+ Add quotes</button>
-                        <button class="delete btn button-white uppercase">- Remove quotes</button>
+                        <button class="delete btn button-white uppercase" type="button">- Remove quotes</button>
                     </div>
 
                     <div class="float-right">
                         <button id="add-editor" class="btn add-more button-yellow uppercase" type="button">+Add Content</button>
-                        <button id="remove-editor" class="btn button-white uppercase">-Remove Content</button>
+                        <button id="remove-editor" class="btn button-white uppercase" type="button">-Remove Content</button>
                     </div>
                 
 
@@ -114,80 +168,3 @@
     </div>
 </div>
 @endsection
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-<script type="text/javascript">
-
-$(document).ready(function() {
-    $(".delete").hide();
-
-    // const container = $('#editor-container');
-    
-    //when the Add Field button is clicked
-    $("#add").click(function(e) {
-        $(".delete").fadeIn("1500");
-        //Append a new row of code to the "#items" div
-
-        const index = $('.quote-item').length;
-
-        const newIput = `
-            <div class="next-referral col-12">
-                <input id="textinput" name="quote[]" type="text" placeholder="Enter quotes" class="form-control quote-item input-md mt-3 mb-3">
-            </div>
-        `;
-        $('#editor-container').append(newIput);
-
-        // $("#editor-container").append(
-        // '<div class="next-referral col-12"><input id="textinput" name="contents[${index}][quote]" type="text" placeholder="Enter quotes" class="form-control input-md mt-3 mb-3"></div>'
-        // );
-    });
-
-    $("body").on("click", ".delete", function(e) {
-        $(".next-referral").last().remove();
-    });
-
-
-  // code for multiple contents
-  let editorCount = 0;
-
-    // Function to add a new Summernote editor
-    function addEditor() {
-
-        // const container = $('#editor-container');
-        const index = $('.content-item').length;
-
-        editorCount++;
-        const editorId = 'editor-' + editorCount;
-        const newEditor = `
-            <div class="editor-wrapper" id="wrapper-${editorId}">
-                <textarea id="${editorId}" name="quote[]" class="summernote mt-3 content-item"></textarea>
-            </div>
-        `;
-        $('#editor-container').append(newEditor);
-        $('#' + editorId).summernote({
-            height: 200,
-            placeholder: 'Write here...',
-            dialogsInBody: true,
-            minHeight: 250
-        });
-    }
-
-    // Function to remove the last Summernote editor
-    function removeEditor() {
-        if (editorCount > 0) {
-            const editorId = 'editor-' + editorCount;
-            $('#wrapper-' + editorId).remove();
-            editorCount--;
-        }
-    }
-
-    // Event listeners for the buttons
-    $('#add-editor').click(function() {
-        addEditor();
-    });
-
-    $('#remove-editor').click(function() {
-        removeEditor();
-    });
-});
-
-</script>

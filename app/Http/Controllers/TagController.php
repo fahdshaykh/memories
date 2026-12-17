@@ -8,19 +8,21 @@ use Illuminate\Http\Request;
 
 class TagController extends Controller
 {
-    public function show($tag) // Sirf slug milega
+    public function show($tag)
     {
-        $tag = Tag::findFromString($tag);
+        $tagModel = Tag::findFromString($tag)
+            ?? Tag::where('slug->en', $tag)->first();
 
-        if (!$tag) {
+        if (!$tagModel) {
             abort(404, 'Tag not found');
         }
 
-        $posts = Post::withAnyTags([$tag->name])
+        $posts = Post::with('category')
+                    ->withAnyTags([$tagModel->name])
                     ->published()
                     ->latest()
                     ->paginate(12);
 
-        return view('tags.show', compact('tag', 'posts'));
+        return view('tags.show', ['tag' => $tagModel, 'posts' => $posts]);
     }
 }
