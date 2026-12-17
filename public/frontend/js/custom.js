@@ -39,12 +39,17 @@
     /* FULLSCREEN SEARCH */
     $("#eskimo-open-search").on('click', function (e) {
         e.preventDefault();
-        $("#eskimo-fullscreen-search").fadeIn(200);
+        $("#eskimo-fullscreen-search").show();
+        var input = document.getElementById('fullscreen-search-input');
+        if (input) {
+            input.focus();
+            input.select();
+        }
     });
     
     $("#eskimo-close-search").on('click', function (e) {
         e.preventDefault();
-        $("#eskimo-fullscreen-search").fadeOut(200);
+        $("#eskimo-fullscreen-search").hide();
     });
 
     /* MAIN MENU */

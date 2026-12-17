@@ -42,8 +42,8 @@ Route::get('/post/{slug?}', [WelcomeController::class, 'postDetail'])->name('wel
 Route::get('/category/{slug?}', [WelcomeController::class, 'categoryPosts'])->name('category.posts');
 
 //this is gallery module sectio
-Route::get('/categories/all', [WelcomeController::class, 'categories'])->name('categories.user');
-Route::get('/categories/{slug?}', [WelcomeController::class, 'gallery'])->name('gallery.show');
+Route::get('/galleries/all', [WelcomeController::class, 'categories'])->name('categories.user');
+Route::get('/galleries/{slug?}', [WelcomeController::class, 'gallery'])->name('gallery.show');
 
 Route::get('/videos/all', [WelcomeController::class, 'videos'])->name('videos.user');
 Route::get('/videos/{slug?}', [WelcomeController::class, 'video'])->name('video.show');
