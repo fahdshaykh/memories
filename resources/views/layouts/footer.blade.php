@@ -5,7 +5,7 @@
             <div class="col-12 col-lg-6 mb-4 mb-lg-0">
                 <h5 class="eskimo-title-with-border"><span>About Us</span></h5>
                 <p>Trusted by thousands of customers, my unique themes and plugins help you make beautiful responsive web sites with ease.</p>
-                <p><a href="{{ url('about') }}" class="btn btn-default">Read More</a></p>
+                <p><a href="{{ route('about.index') }}" class="btn btn-default">Read More</a></p>
             </div>
             <!-- FOOTER WIDGET 2 -->
             <div class="col-12 col-lg-6">
@@ -31,19 +31,17 @@
         </div>
         <!-- CREDITS -->
         <div class="eskimo-footer-credits">
-            <div class="row">
-                <div class="col-6">
-                    <p>
-                        Since 2024 &copy; <a href="{{ url('/') }}">Wisherpro</a>. All rights reserved.
-                    </p>
+            <div class="footer-credits-inner">
+                <div class="footer-copyright">
+                    <p>Since 2024 &copy; <a href="{{ url('/') }}">Wisherpro</a>. All rights reserved.</p>
                 </div>
-                <div class="col-6 text-right">
-                    <a href="{{ route('faq') }}">FAQ</a> |
-                    <a href="{{ route('user-guide') }}">User guide</a> |
-                    <a href="{{ route('terms') }}">Terms of Service</a> |
-                    <a href="{{ route('contact') }}">Contact Us</a> |
-                    <a href="{{ route('privacy-policy') }}">Policy</a>
-                </div>
+                <nav class="footer-links" aria-label="Footer navigation">
+                    <a href="{{ route('faq') }}">FAQ</a>
+                    <a href="{{ route('user-guide') }}">User Guide</a>
+                    <a href="{{ route('terms') }}">Terms of Service</a>
+                    <a href="{{ route('contact') }}">Contact Us</a>
+                    <a href="{{ route('privacy-policy') }}">Privacy Policy</a>
+                </nav>
             </div>
         </div>
     </div>
@@ -173,5 +171,80 @@
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border-width: 0;
+}
+
+/* Responsive Footer Credits */
+.footer-credits-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.footer-copyright p {
+    text-align: left !important;
+    margin: 0;
+    font-size: 0.875rem;
+    color: #555;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 18px;
+}
+
+.footer-links a {
+    font-size: 0.875rem;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+@media (max-width: 767px) {
+    #eskimo-footer {
+        padding: 0 15px !important;
+    }
+
+    .eskimo-footer-wrapper {
+        padding: 36px 0 28px !important;
+    }
+
+    .eskimo-footer-credits {
+        padding: 22px 0 26px !important;
+    }
+
+    .footer-credits-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 14px;
+    }
+
+    .footer-links {
+        order: 1;
+        justify-content: center;
+        gap: 10px 16px;
+    }
+
+    .footer-copyright {
+        order: 2;
+    }
+
+    .footer-copyright p {
+        text-align: center !important;
+        font-size: 0.82rem;
+    }
+
+    #newsletter-form .input-group {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    #newsletter-form .input-group .form-control,
+    #newsletter-form .input-group-append,
+    #newsletter-form #subscribe-btn {
+        width: 100%;
+    }
 }
 </style>
